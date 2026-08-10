@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Style Converter — 100+ Styles</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #075e54; color: #fff; margin: 0; padding: 20px; }
+  .container { max-width: 700px; margin: auto; background: #128c7e; border-radius: 16px; padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+  h1 { font-size: 24px; margin-top: 0; text-align: center; }
+  textarea, select, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: none; font-size: 16px; box-sizing: border-box; }
+  textarea { min-height: 120px; background: #eef; color: #000; }
+  select { background: #fff; color: #000; }
+  button { background: #25d366; color: #fff; font-weight: bold; cursor: pointer; }
+  button:hover { background: #1eb857; }
+  .preview { background: #f5f5f5; color: #000; padding: 16px; border-radius: 8px; min-height: 80px; word-wrap: break-word; font-size: 18px; }
+  .info { background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 14px; }
+  label { font-weight: bold; }
+  #copyMsg { text-align: center; color: #d4edda; margin-top: 5px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>💬 WhatsApp Style Converter</h1>
+  <label for="language">🌐 زبان / Language:</label>
+  <select id="language">
+    <option value="en">English</option>
+    <option value="ur">اردو / Urdu</option>
+  </select>
+  <label for="style">🎨 اسٹائل منتخب کریں / Select Style:</label>
+  <select id="style"></select>
+  <textarea id="input" placeholder="یہاں لکھیں... / Type here..."></textarea>
+  <button id="copy">📋 کاپی کریں / Copy</button>
+  <div id="copyMsg"></div>
+  <div class="preview" id="preview"></div>
+  <div class="info">💡 نوٹ: انگریزی کے 100+ یونیکوڈ اسٹائل WhatsApp پر ویسے ہی دکھیں گے۔ اردو کے لیے وٹس ایپ بلٹ اِن فارمیٹنگ استعمال ہوتی ہے۔</div>
+</div>
+
+<script>
+const range = (start, count=26) => Array.from({length: count}, (_, i) => start + i);
+const cp = (...nums) => nums;
+
+const baseFonts = [
+  { name: 'Normal', upper: null, lower: null },
+  { name: 'Bold', upper: range(0x1D400), lower: range(0x1D41A) },
+  { name: 'Italic', upper: range(0x1D434), lower: range(0x1D44E) },
+  { name: 'Bold Italic', upper: range(0x1D468), lower: range(0x1D482) },
+  { name: 'Script', upper: cp(0x1D49C, 0x212C, 0x1D49E, 0x1D49F, 0x2130, 0x2131, 0x1D4A2, 0x210B, 0x2110, 0x1D4A5, 0x1D4A6, 0x2112, 0x2133, 0x1D4A9, 0x1D4AA, 0x1D4AB, 0x1D4AC, 0x211B, 0x1D4AE, 0x1D4AF, 0x1D4B0, 0x1D4B1, 0x1D4B2, 0x1D4B3, 0x1D4B4, 0x1D4B5), lower: range(0x1D4B6) },
+  { name: 'Bold Script', upper: range(0x1D4D0), lower: range(0x1D4EA) },
+  { name: 'Fraktur', upper: cp(0x1D504, 0x1D505, 0x212D, 0x1D507, 0x1D508, 0x1D509, 0x1D50A, 0x210C, 0x2111, 0x1D50D, 0x1D50E, 0x1D50F, 0x1D510, 0x1D511, 0x1D512, 0x1D513, 0x1D514, 0x211C, 0x1D516, 0x1D517, 0x1D518, 0x1D519, 0x1D51A, 0x1D51B, 0x1D51C, 0x2128), lower: range(0x1D51E) },
+  { name: 'Bold Fraktur', upper: range(0x1D56C), lower: range(0x1D586) },
+  { name: 'Double Struck', upper: cp(0x1D538, 0x1D539, 0x2102, 0x1D53B, 0x1D53C, 0x1D53D, 0x1D53E, 0x210D, 0x1D540, 0x1D541, 0x1D542, 0x1D543, 0x1D544, 0x2115, 0x1D546, 0x2119, 0x211A, 0x211D, 0x1D54A, 0x1D54B, 0x1D54C, 0x1D54D, 0x1D54E, 0x1D54F, 0x1D550, 0x2124), lower: range(0x1D552) },
+  { name: 'Sans Serif', upper: range(0x1D5A0), lower: range(0x1D5BA) },
+  { name: 'Sans Serif Bold', upper: range(0x1D5D4), lower: range(0x1D5EE) },
+  { name: 'Sans Serif Italic', upper: range(0x1D608), lower: range(0x1D622) },
+  { name: 'Sans Serif Bold Italic', upper: range(0x1D63C), lower: range(0x1D656) },
+  { name: 'Monospace', upper: range(0x1D670), lower: range(0x1D68A) },
+  { name: 'Circled', upper: range(0x24B6), lower: range(0x24D0) },
+  { name: 'Negative Circled', upper: range(0x1F150), lower: range(0x1F150) },
+  { name: 'Squared', upper: range(0x1F130), lower: range(0x1F130) },
+  { name: 'Negative Squared', upper: range(0x1F170), lower: range(0x1F170) },
+  { name: 'Fullwidth', upper: range(0xFF21), lower: range(0xFF41) },
+  { name: 'Parenthesized', upper: range(0x249C), lower: range(0x249C) }
+];
+
+function buildMap(upperArr, lowerArr) {
+  const map = {};
+  const upperLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const lowerLetters = 'abcdefghijklmnopqrstuvwxyz';
+  if (upperArr) for (let i = 0; i < 26; i++) map[upperLetters[i]] = String.fromCodePoint(upperArr[i]);
+  if (lowerArr) for (let i = 0; i < 26; i++) map[lowerLetters[i]] = String.fromCodePoint(lowerArr[i]);
+  return map;
+}
+
+baseFonts.forEach(f => f.map = buildMap(f.upper, f.lower));
+
+function randomZalgo() {
+  const marks = ['\u0300','\u0301','\u0302','\u0303','\u0304','\u0305','\u0306','\u0307','\u0308','\u0309','\u030A','\u030B','\u030C','\u030D','\u030E','\u030F','\u0310','\u0311','\u0312','\u0313','\u0314'];
+  let s = '';
+  const times = Math.floor(Math.random() * 3) + 1;
+  for (let i = 0; i < times; i++) s += marks[Math.floor(Math.random() * marks.length)];
+  return s;
+}
+
+const effects = [
+  { name: 'Normal', apply: t => t },
+  { name: 'Strikethrough', apply: t => Array.from(t).map(ch => ch + '\u0336').join('') },
+  { name: 'Underline', apply: t => Array.from(t).map(ch => ch + '\u0332').join('') },
+  { name: 'Overline', apply: t => Array.from(t).map(ch => ch + '\u0305').join('') },
+  { name: 'Dot Above', apply: t => Array.from(t).map(ch => ch + '\u0307').join('') },
+  { name: 'Reverse', apply: t => Array.from(t).reverse().join('') },
+  { name: 'Zalgo', apply: t => Array.from(t).map(ch => ch + randomZalgo()).join('') }
+];
+
+const enStyles = [];
+for (const font of baseFonts) {
+  for (const effect of effects) {
+    enStyles.push({ name: font.name + ' + ' + effect.name, font: font, effect: effect });
+  }
+}
+
+const urStyles = [
+  { name: 'Normal (عام)', apply: t => t },
+  { name: 'Bold (موٹا)', apply: t => '*' + t + '*' },
+  { name: 'Italic (ترچھا)', apply: t => '_' + t + '_' },
+  { name: 'Strikethrough (کٹا ہوا)', apply: t => '~' + t + '~' },
+  { name: 'Monospace (فکسڈ)', apply: t => '```' + t + '```' }
+];
+
+function convertEnglish(text, style) {
+  const mapped = Array.from(text).map(ch => style.font.map[ch] || ch).join('');
+  return style.effect.apply(mapped);
+}
+
+const langSelect = document.getElementById('language');
+const styleSelect = document.getElementById('style');
+const input = document.getElementById('input');
+const preview = document.getElementById('preview');
+const copyBtn = document.getElementById('copy');
+const copyMsg = document.getElementById('copyMsg');
+
+function currentStyles() {
+  return langSelect.value === 'en' ? enStyles : urStyles;
+}
+
+function populateStyles() {
+  styleSelect.innerHTML = '';
+  currentStyles().forEach((s, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = s.name;
+    styleSelect.appendChild(opt);
+  });
+}
+
+function update() {
+  const text = input.value;
+  const styles = currentStyles();
+  const index = parseInt(styleSelect.value, 10) || 0;
+  const style = styles[index] || styles[0];
+  let result;
+  if (langSelect.value === 'en') {
+    result = convertEnglish(text, style);
+  } else {
+    result = style.apply(text);
+  }
+  preview.textContent = result;
+  preview.dataset.copyText = result;
+}
+
+langSelect.addEventListener('change', () => {
+  populateStyles();
+  update();
+});
+
+styleSelect.addEventListener('change', update);
+input.addEventListener('input', update);
+
+copyBtn.addEventListener('click', async () => {
+  const text = preview.dataset.copyText || preview.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    copyMsg.textContent = '✅ کاپی ہو گیا! / Copied!';
+  } catch (err) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    copyMsg.textContent = '✅ کاپی ہو گیا! / Copied!';
+  }
+  setTimeout(() => { copyMsg.textContent = ''; }, 2000);
+});
+
+populateStyles();
+update();
+</script>
+</body>
+</html>
